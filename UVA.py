@@ -64,11 +64,11 @@ def apply_checker(mesh):
     pass
 
     # Stretched UVs ?
-def show_stretching(mesh):
+def show_distortion(mesh):
     pass
 
     # Overlapping/ reversed UVs ? 
-def show_overlapping(mesh):
+def show_shaded(mesh):
     pass
 
 
@@ -99,15 +99,36 @@ class UVAssistant(QtWidgets.QDialog):
 
         super().__init__(parent)
 
+        self.setWindowTitle("UV Assistant")
+        self.setMinimumWidth(320)
+
         self.create_ui()
         self.connect_signals()
 
     def create_ui(self):
-        pass
+        self.main_layout = QtWidgets.QVBoxLayout(self)
+
+        self.checker_button = QtWidgets.QPushButton("Checker Texture")
+        self.distortion_button = QtWidgets.QPushButton("Check UV Distortion")
+        self.shaded_button = QtWidgets.QPushButton("Check Shaded UVs")
+
+        self.main_layout.addWidget(self.checker_button)
+        self.main_layout.addWidget(self.distortion_button)
+        self.main_layout.addWidget(self.shaded_button)
+
+        self.linebreak_label = QtWidgets.QLabel("")
+
+        self.generate_button = QtWidgets.QPushButton("GENERATE UVs")
+
+        self.main_layout.addWidget(self.linebreak_label)
+        self.main_layout.addWidget(self.generate_button)
 
     def connect_signals(self):
         pass
 
 
 def show_ui():
-    pass
+    global uv_assistant_window
+
+    uv_assistant_window = UVAssistant()
+    uv_assistant_window.show()
