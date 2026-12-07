@@ -60,20 +60,30 @@ def layout_uvs(mesh, padding=1.0, layout_mode=2, rotation_mode=1, scale_mode=1):
 
 # Additionally, to check UV quality, the tool should have a way to turn on:
     # Checker texture
-def show_checker():
+def show_checker(button):
     # UV Editor
     editor = "polyTexturePlacementPanel1"
 
     # Toggle Checker Map
     current_state = cmds.textureWindow(editor, query=True, displayCheckered=True)
-    cmds.textureWindow(editor, edit=True, displayCheckered=not current_state)
+
+    new_state = not current_state
+
+    cmds.textureWindow(editor, edit=True, displayCheckered=new_state)
+
+    update_buttons(button, new_state)
 
     # Stretched UVs ?
-def show_distortion():
+def show_distortion(button):
     editor = "polyTexturePlacementPanel1"
 
     current_state = cmds.textureWindow(editor, query=True, displayDistortion=True)
-    cmds.textureWindow(editor, edit=True, displayDistortion=not current_state)
+
+    new_state = not current_state
+
+    cmds.textureWindow(editor, edit=True, displayDistortion=new_state)
+
+    update_buttons(button, new_state)
 
 
 def run_selection(padding=1.0, layout_mode=2, rotation_mode=1, scale_mode=1):
@@ -94,6 +104,15 @@ def run_uv_assistant(meshes, padding=0.02, layout_mode=2, rotation_mode=1, scale
         unfold_uvs(mesh)
         layout_uvs(mesh, padding, layout_mode, rotation_mode, scale_mode)
 
+def update_buttons(button, active):
+    button.setCheckable(True)
+    button.setChecked(active)
+
+    if active:
+        button.setStyleSheet("""QPushButton {background-color: #5685B5; color: white; font-weight:bold;}""") 
+
+    else:
+        button.setStyleSheet("")
 # And then shown using PySide
 
     # GUI Function
@@ -103,6 +122,8 @@ class UVAssistant(QtWidgets.QDialog):
 
         super().__init__(parent)
 
+        self.setWindowFlags(self.windowFlags() | QtCore.Qt.WindowStaysOnTopHint)
+
         self.setWindowTitle("UV Assistant")
         self.setMinimumWidth(320)
 
@@ -111,6 +132,7 @@ class UVAssistant(QtWidgets.QDialog):
         self.selection_job = cmds.scriptJob(event=["SelectionChanged", self.update_selection_count])
 
         self.update_selection_count()
+        self.sync_buttons()
 
     def update_selection_count(self):
         meshes = get_selected_meshes()
@@ -122,6 +144,22 @@ class UVAssistant(QtWidgets.QDialog):
             cmds.scriptJob(kill=self.selection_job, force=True)
 
         super().closeEvent(event)
+
+    def sync_buttons(self):
+
+        editor = "polyTexturePlacementPanel1"
+
+        checker_state = cmds.textureWindow(
+            editor, query=True, displayCheckered=True
+        )
+
+        distortion_state = cmds.textureWindow(
+            editor, query=True, displayDistortion=True
+        )
+
+        update_buttons(self.checker_button, checker_state)
+        update_buttons(self.distortion_button, distortion_state)
+
 
     def create_ui(self):
         self.main_layout = QtWidgets.QVBoxLayout(self)
@@ -193,12 +231,12 @@ class UVAssistant(QtWidgets.QDialog):
     def connect_signals(self):
         self.generate_button.clicked.connect(lambda checked=False: run_selection(self.padding_input.value(), self.layout_combo.currentData(), self.rotation_combo.currentData(), self.scale_combo.currentData()))
 
-        self.padding_slider.valueChanged.connect(lambda value: self.padding_input.setValue(value / 1000))
+        self.padding_slider.valueChanged.connect(lambda value: self.padding_input.setValue(value / 100))
 
-        self.padding_input.valueChanged.connect(lambda value: self.padding_slider.setValue(round(value * 1000)))
+        self.padding_input.valueChanged.connect(lambda value: self.padding_slider.setValue(round(value * 100)))
 
-        self.checker_button.clicked.connect(show_checker)
-        self.distortion_button.clicked.connect(show_distortion)
+        self.checker_button.clicked.connect(lambda checked=False: show_checker(self.checker_button))
+        self.distortion_button.clicked.connect(lambda checked=False: show_distortion(self.distortion_button))
 
 
 def show_ui():
