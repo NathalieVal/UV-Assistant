@@ -4,6 +4,10 @@ from Pyside6 import QtWidgets, QtCore
 
 # Select Meshes:
 #   Distinguish between valid and non-valid objects (AKA the program should reject anything that doesn't have a mesh property)
+def get_selected_meshes():
+    selection = cmds.ls(selection=True, long=True, objectsOnly=True) or []
+
+    meshes = []
 
 # Once selected, the tool should be able to:
 #   Project UVs
