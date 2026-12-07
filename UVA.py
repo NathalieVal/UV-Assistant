@@ -53,7 +53,10 @@ def project_uvs(mesh):
     # Unfold UVs
 def unfold_uvs(mesh):
     cmds.unfold(mesh + ".map[*]", iterations=500, stoppingThreshold=0.001)
+
     # Layout UVs
+def layout_uvs(mesh):
+    cmds.polyLayoutUV(mesh + ".f[*]", layout=1)
 
 # Additionally, to check UV quality, the tool should have a way to turn on:
     # Checker texture
