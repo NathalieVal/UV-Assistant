@@ -61,7 +61,17 @@ def layout_uvs(mesh):
 # Additionally, to check UV quality, the tool should have a way to turn on:
     # Checker texture
 def apply_checker(mesh):
-    pass
+    # Create checker texture
+    
+    # Create a shader
+
+    # Create a shading group
+
+    # Connect checker to shader
+
+    # Connect shader to shading group
+
+    # Assign material to mesh
 
     # Stretched UVs ?
 def show_distortion(mesh):
@@ -124,7 +134,7 @@ class UVAssistant(QtWidgets.QDialog):
         self.main_layout.addWidget(self.generate_button)
 
     def connect_signals(self):
-        pass
+        self.generate_button.clicked.connect(run_selection)
 
 
 def show_ui():
