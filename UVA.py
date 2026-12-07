@@ -60,8 +60,16 @@ def layout_uvs(mesh):
 
 # Additionally, to check UV quality, the tool should have a way to turn on:
     # Checker texture
+def apply_checker(mesh):
+    pass
+
     # Stretched UVs ?
+def show_stretching(mesh):
+    pass
+
     # Overlapping/ reversed UVs ? 
+def show_overlapping(mesh):
+    pass
 
 
 # All of this will be controlled through a controller
