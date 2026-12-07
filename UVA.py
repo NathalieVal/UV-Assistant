@@ -51,6 +51,8 @@ def project_uvs(mesh):
     cmds.polyAutoProjection(mesh + ".f[*]", planes=6, optimize=0, layout=0, scaleMode=0, constructionHistory=False)
 
     # Unfold UVs
+def unfold_uvs(mesh):
+    cmds.unfold(mesh + ".map[*]", iterations=500, stoppingThreshold=0.001)
     # Layout UVs
 
 # Additionally, to check UV quality, the tool should have a way to turn on:
