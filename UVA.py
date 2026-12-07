@@ -10,22 +10,38 @@ def get_selected_meshes():
     selection = cmds.ls(selection=True, long=True, objectsOnly=True) or []
 
     # Create empty list for VALID meshes
+    meshes = []
 
     # For each selected obj:
+    for obj in selection:
+        node_type = cmds.nodeType(obj)
+
         # If obj is a transform:
+        if node_type == "transform":
             # Find its child shape nodes
+            shapes = cmds.listRelatives(obj, shapes=True, NoIntermediate=True, fullPath=True) or []
 
             # For each shape:
+            for shape in shapes:
                 # If shape is a polygon mesh:
+                if cmds.nodeType(shape) == "mesh":
                 # Add parent transform to list
+                    meshes.append (obj)
+                    break
 
         # Else if obj a is mesh shape:
+        elif node_type == "mesh":
             # Find parent transform & add to list
+            parents = cmds.listRelatives(obj, parent=True, fullPath=True) or []
+
+            if parents:
+                meshes.append(parents[0])
 
     # Remove duplicates
-    
-    # Return results
+    meshes = list(dict.fromkeys(meshes))
 
+    # Return results
+    return meshes
 
 # Once selected, the tool should be able to:
     # Project UVs
