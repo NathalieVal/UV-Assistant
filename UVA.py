@@ -1,6 +1,6 @@
 import maya.cmds as cmds
 
-from Pyside6 import QtWidgets, QtCore
+from PySide6 import QtWidgets, QtCore
 
 # Select Meshes:
 #   Distinguish between valid and non-valid objects (AKA the program should reject anything that doesn't have a mesh property)
@@ -19,7 +19,7 @@ def get_selected_meshes():
         # If obj is a transform:
         if node_type == "transform":
             # Find its child shape nodes
-            shapes = cmds.listRelatives(obj, shapes=True, NoIntermediate=True, fullPath=True) or []
+            shapes = cmds.listRelatives(obj, shapes=True, noIntermediate=True, fullPath=True) or []
 
             # For each shape:
             for shape in shapes:
