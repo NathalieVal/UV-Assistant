@@ -48,15 +48,15 @@ def get_selected_meshes():
 # Once selected, the tool should be able to:
     # Project UVs
 def project_uvs(mesh):
-    cmds.polyAutoProjection(mesh + ".f[*]", planes=6, optimize=0, layout=0, scaleMode=0, constructionHistory=False)
+    cmds.polyAutoProjection(mesh + ".f[*]", planes=6, optimize=0, layout=0, scaleMode=0)
 
     # Unfold UVs
 def unfold_uvs(mesh):
     cmds.unfold(mesh + ".map[*]", iterations=500, stoppingThreshold=0.001)
 
     # Layout UVs
-def layout_uvs(mesh, padding=1.0):
-    cmds.polyLayoutUV(mesh + ".f[*]", layout=2, percentageSpace=padding)
+def layout_uvs(mesh, padding=1.0, layout_mode=2, rotation_mode=1, scale_mode=1):
+    cmds.polyLayoutUV(mesh + ".f[*]", layout=layout_mode, percentageSpace=padding, rotateForBestFit=rotation_mode, scale=scale_mode)
 
 # Additionally, to check UV quality, the tool should have a way to turn on:
     # Checker texture
@@ -76,23 +76,23 @@ def show_distortion():
     cmds.textureWindow(editor, edit=True, displayDistortion=not current_state)
 
 
-def run_selection(padding=0.02):
+def run_selection(padding=1.0, layout_mode=2, rotation_mode=1, scale_mode=1):
     meshes = get_selected_meshes()
 
     if not meshes:
         cmds.warning("Please select a mesh")
         return
 
-    run_uv_assistant(meshes, padding)
+    run_uv_assistant(meshes, padding, layout_mode, rotation_mode, scale_mode)
 
 # All of this will be controlled through a controller
     # Controllr Function
-def run_uv_assistant(meshes, padding=0.02):
+def run_uv_assistant(meshes, padding=0.02, layout_mode=2, rotation_mode=1, scale_mode=1):
 
     for mesh in meshes:
         project_uvs(mesh)
         unfold_uvs(mesh)
-        layout_uvs(mesh, padding)
+        layout_uvs(mesh, padding, layout_mode, rotation_mode, scale_mode)
 
 # And then shown using PySide
 
@@ -154,6 +154,36 @@ class UVAssistant(QtWidgets.QDialog):
         self.main_layout.addWidget(self.padding_slider)
         self.main_layout.addWidget(self.padding_input)
 
+        self.layout_label = QtWidgets.QLabel("Layout Mode")
+        self.layout_combo = QtWidgets.QComboBox()
+
+        self.layout_combo.addItem("Square (0–1)", 2)
+        self.layout_combo.addItem("Along U", 1)
+
+        self.rotation_label = QtWidgets.QLabel("Shell Rotation")
+        self.rotation_combo = QtWidgets.QComboBox()
+
+        self.rotation_combo.addItem("No Rotation", 0)
+        self.rotation_combo.addItem("90 Degrees", 1)
+        self.rotation_combo.addItem("Free Rotation", 2)
+
+        self.scale_label = QtWidgets.QLabel("Shell Scaling")
+        self.scale_combo = QtWidgets.QComboBox()
+
+        self.scale_combo.addItem("No Scaling", 0)
+        self.scale_combo.addItem("Uniform", 1)
+        self.scale_combo.addItem("Non-Proportional", 2)
+
+        self.main_layout.addWidget(self.layout_label)
+        self.main_layout.addWidget(self.layout_combo)
+
+        self.main_layout.addWidget(self.rotation_label)
+        self.main_layout.addWidget(self.rotation_combo)
+
+        self.main_layout.addWidget(self.scale_label)
+        self.main_layout.addWidget(self.scale_combo)
+
+
         self.generate_button = QtWidgets.QPushButton("GENERATE UVs")
 
         self.main_layout.addWidget(self.linebreak_label)
@@ -161,12 +191,11 @@ class UVAssistant(QtWidgets.QDialog):
         self.main_layout.addWidget(self.generate_button)
 
     def connect_signals(self):
-        self.generate_button.clicked.connect(lambda checked=False: run_selection(self.padding_input.value()))
+        self.generate_button.clicked.connect(lambda checked=False: run_selection(self.padding_input.value(), self.layout_combo.currentData(), self.rotation_combo.currentData(), self.scale_combo.currentData()))
 
         self.padding_slider.valueChanged.connect(lambda value: self.padding_input.setValue(value / 1000))
 
         self.padding_input.valueChanged.connect(lambda value: self.padding_slider.setValue(round(value * 1000)))
-
 
         self.checker_button.clicked.connect(show_checker)
         self.distortion_button.clicked.connect(show_distortion)
