@@ -66,10 +66,29 @@ def layout_uvs(mesh):
 
 # All of this will be controlled through a controller
     # Controllr Function
-def run_uv_workflow(mesh):
+def run_uv_assistant(mesh):
     project_uvs(mesh)
     unfold_uvs(mesh)
     layout_uvs(mesh)
 
 # And then shown using PySide
+
     # GUI Function
+class UVAssistant(QtWidgets.QDialog):
+
+    def __init__(self, parent=None):
+
+        super().__init__(parent)
+
+        self.create_ui()
+        self.connect_signals()
+
+    def create_ui(self):
+        pass
+
+    def connect_signals(self):
+        pass
+
+
+def show_ui():
+    pass
