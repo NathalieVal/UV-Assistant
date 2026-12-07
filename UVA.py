@@ -66,6 +66,10 @@ def layout_uvs(mesh):
 
 # All of this will be controlled through a controller
     # Controllr Function
+def run_uv_workflow(mesh):
+    project_uvs(mesh)
+    unfold_uvs(mesh)
+    layout_uvs(mesh)
 
 # And then shown using PySide
     # GUI Function
