@@ -72,12 +72,23 @@ def show_overlapping(mesh):
     pass
 
 
+def run_selection():
+    meshes = get_selected_meshes()
+
+    if not meshes:
+        cmds.warning("Please select a mesh")
+        return
+
+    run_uv_assistant(meshes)
+
 # All of this will be controlled through a controller
     # Controllr Function
-def run_uv_assistant(mesh):
-    project_uvs(mesh)
-    unfold_uvs(mesh)
-    layout_uvs(mesh)
+def run_uv_assistant(meshes):
+
+    for mesh in meshes:
+        project_uvs(mesh)
+        unfold_uvs(mesh)
+        layout_uvs(mesh)
 
 # And then shown using PySide
 
