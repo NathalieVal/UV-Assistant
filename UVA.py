@@ -4,6 +4,8 @@ from PySide6 import QtWidgets, QtCore
 
 # Select Meshes:
 #   Distinguish between valid and non-valid objects (AKA the program should reject anything that doesn't have a mesh property)
+
+
 def get_selected_meshes():
 
     # Get current Maya selection
@@ -45,6 +47,9 @@ def get_selected_meshes():
 
 # Once selected, the tool should be able to:
     # Project UVs
+def project_uvs(mesh):
+    cmds.polyAutoProjection(mesh + ".f[*]", planes=6, optimize=0, layout=0, scaleMode=0, constructionHistory=False)
+
     # Unfold UVs
     # Layout UVs
 
